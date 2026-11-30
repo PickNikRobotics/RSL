@@ -29,6 +29,10 @@ jobs:
           ros_distro: kilted
         - preset: codecov
           ros_distro: lyrical
+        # clang 14 ASan on humble segfaults on runners with vm.mmap_rnd_bits=32
+        - ros_distro: humble
+          preset: asan
+          compiler: { name: Clang }
     runs-on: ubuntu-latest
     container: ghcr.io/ros-controls/ros:${{ matrix.ros_distro }}-ubuntu-testing
     env:
