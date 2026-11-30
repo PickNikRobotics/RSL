@@ -73,12 +73,7 @@ jobs:
         run: cmake --build build/${{ matrix.preset }} --target tidy
       - name: Generate LCOV report
         if: ${{ matrix.preset == 'codecov' }}
-        run: |
-          lcov --capture --directory . \
-            --output-file coverage.info \
-            --no-external \
-            --exclude "$GITHUB_WORKSPACE/build/*" \
-            --exclude "$GITHUB_WORKSPACE/tests/*"
+        run: lcov -c -d . -o coverage.info --no-external --exclude "*/build/**" --ignore-errors mismatch
       - uses: codecov/codecov-action@v7
         if: ${{ matrix.preset == 'codecov' }}
         with:
