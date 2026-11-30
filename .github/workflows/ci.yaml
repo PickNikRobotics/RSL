@@ -30,7 +30,10 @@ jobs:
         - preset: codecov
           ros_distro: lyrical
     runs-on: ubuntu-latest
-    container: ghcr.io/ros-controls/ros:${{ matrix.ros_distro }}-ubuntu-testing
+    container:
+      image: ghcr.io/ros-controls/ros:${{ matrix.ros_distro }}-ubuntu-testing
+      # privileged so the asan job can lower the host's vm.mmap_rnd_bits (see below)
+      options: ${{ matrix.preset == 'asan' && '--privileged' || '' }}
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
     steps:
@@ -65,6 +68,10 @@ jobs:
         run: cmake --preset ${{ matrix.preset }} ${{ matrix.compiler.flags }} -DCMAKE_INSTALL_PREFIX=install -DCMAKE_VERBOSE_MAKEFILE=ON
       - name: Build
         run: cmake --build build/${{ matrix.preset }} --target install
+      # Older ASan (e.g. clang 14 on humble) segfaults on kernels with vm.mmap_rnd_bits=32
+      - name: Reduce ASLR entropy for ASan
+        if: matrix.preset == 'asan'
+        run: echo 28 | sudo tee /proc/sys/vm/mmap_rnd_bits
       - name: Test
         run: ctest --test-dir build/${{ matrix.preset }} --rerun-failed --output-on-failure
       - name: Build Doxygen Site
