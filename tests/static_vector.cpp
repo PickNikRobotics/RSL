@@ -2,7 +2,11 @@
 
 #include <catch2/catch_template_test_macros.hpp>
 
-TEMPLATE_TEST_CASE("rsl::StaticVector", "", int, float) {
+// The body lives in a function template instead of the TEMPLATE_TEST_CASE block: lcov merges all
+// functions starting on the same line, and the macro's one-line helpers would disagree with a
+// multi-line body on the end line ("mismatched end line" error).
+template <typename TestType>
+void static_vector_test() {
     SECTION("Type traits") {
         STATIC_CHECK(std::is_copy_constructible_v<rsl::StaticVector<TestType, 8>>);
         STATIC_CHECK(std::is_copy_assignable_v<rsl::StaticVector<TestType, 8>>);
@@ -92,6 +96,8 @@ TEMPLATE_TEST_CASE("rsl::StaticVector", "", int, float) {
         }
     }
 }
+
+TEMPLATE_TEST_CASE("rsl::StaticVector", "", int, float) { static_vector_test<TestType>(); }
 
 TEST_CASE("rsl::to_vector") {
     CHECK(rsl::to_vector(rsl::StaticVector<int, 0>{}).empty());
