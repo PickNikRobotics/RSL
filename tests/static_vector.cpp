@@ -5,6 +5,7 @@
 // The body lives in a function template instead of the TEMPLATE_TEST_CASE block: lcov merges all
 // functions starting on the same line, and the macro's one-line helpers would disagree with a
 // multi-line body on the end line ("mismatched end line" error).
+namespace {
 template <typename TestType>
 void static_vector_test() {
     SECTION("Type traits") {
@@ -96,6 +97,7 @@ void static_vector_test() {
         }
     }
 }
+}  // namespace
 
 TEMPLATE_TEST_CASE("rsl::StaticVector", "", int, float) { static_vector_test<TestType>(); }
 
